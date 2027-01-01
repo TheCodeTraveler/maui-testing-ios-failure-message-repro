@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+# usage: ./repro.sh <bug|workaround> <simulator id>
+#        ./repro.sh control
+set -uo pipefail
+cd "$(dirname "$0")" || exit
+job=$1
+udid=${2:-}
+mkdir -p logs
+log="logs/$job.log"
+unexpected=0
+message="Repro: this message should be in the output."
+
+run() {
+	dotnet test "$@" > "$log" 2>&1
+	code=$?
+	echo "dotnet test $* => exit code $code"
+	grep -a -A3 -E '^ *failed Fails' "$log" | head -n 8
+	grep -aE '^  (total|failed|succeeded):' "$log"
+}
+
+# expect <description> <command>...
+expect() {
+	local description=$1
+	shift
+	if "$@"; then
+		echo "  ok: $description"
+	else
+		echo "  NOT AS EXPECTED: $description"
+		tail -n 60 "$log"
+		unexpected=1
+	fi
+}
+
+exited_with() { [ "$code" -eq "$1" ]; }
+printed() { grep -aqF -- "$1" "$log"; }
+did_not_print() { ! printed "$1"; }
+
+case $job in
+	bug)
+		run -f net11.0-ios --device "$udid"
+		expect "the test failed" exited_with 2
+		expect "the failure says only 'Test failed'" printed "Test failed"
+		expect "the message is missing" did_not_print "$message"
+		;;
+	control)
+		# The same project and test on Mac Catalyst.
+		run -f net11.0-maccatalyst
+		expect "the test failed" exited_with 2
+		expect "the message is shown" printed "$message"
+		;;
+	workaround)
+		cp MauiProgram.cs logs/MauiProgram.cs.original
+		trap 'cp logs/MauiProgram.cs.original MauiProgram.cs' EXIT
+		patch -p1 < fix.patch || exit 1
+		run -f net11.0-ios --device "$udid"
+		expect "the test failed" exited_with 2
+		expect "the message is shown" printed "$message"
+		;;
+	*)
+		echo "unknown job: $job"
+		exit 64
+		;;
+esac
+
+exit $unexpected

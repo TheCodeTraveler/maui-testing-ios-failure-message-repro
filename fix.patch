@@ -1,0 +1,40 @@
+diff --git a/MauiProgram.cs b/MauiProgram.cs
+index 217203c..ab72f3e 100644
+--- a/MauiProgram.cs
++++ b/MauiProgram.cs
+@@ -6,6 +6,10 @@ public static class MauiProgram
+ {
+     public static MauiTestApp CreateMauiTestApp()
+     {
++#if IOS
++        AppDomain.CurrentDomain.ProcessExit += (_, _) => TellTheLauncherWhereTheReportIs();
++#endif
++
+         var builder = MauiTestApp.CreateBuilder();
+ 
+         builder.ConfigureTestApplication(testApplication =>
+@@ -13,4 +17,24 @@ public static class MauiProgram
+ 
+         return builder.Build();
+     }
++
++#if IOS
++    // Without this line on standard output, the iOS test launcher never reads the TRX report.
++    static void TellTheLauncherWhereTheReportIs()
++    {
++        var documents = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
++        var report = new DirectoryInfo(Path.Combine(documents, "TestResults"))
++            .EnumerateFiles("*.trx")
++            .MaxBy(file => file.LastWriteTimeUtc);
++        if (report is null)
++        {
++            return;
++        }
++
++        // Console.WriteLine adds a log prefix on iOS, and the launcher then misses the line.
++        using var output = new FileStream(
++            new Microsoft.Win32.SafeHandles.SafeFileHandle(1, ownsHandle: false), FileAccess.Write);
++        output.Write(System.Text.Encoding.UTF8.GetBytes($"TEST_RESULT: resultsPath={report.FullName}\n"));
++    }
++#endif
+ }

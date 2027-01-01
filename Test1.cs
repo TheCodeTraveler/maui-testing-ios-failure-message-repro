@@ -1,0 +1,22 @@
+namespace Repro;
+
+[TestClass]
+public sealed class Test1
+{
+    [TestMethod]
+    public void LabelText_CanBeSetAndRead()
+    {
+        var label = new Label
+        {
+            Text = "Hello, .NET MAUI!",
+        };
+
+        Assert.AreEqual("Hello, .NET MAUI!", label.Text);
+    }
+
+    [TestMethod]
+    public void Fails()
+    {
+        Assert.Fail("Repro: this message should be in the output.");
+    }
+}
