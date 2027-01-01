@@ -33,7 +33,7 @@ failed Fails
 - `dotnet new mauitest` from Microsoft.Maui.Testing.Templates 0.1.0-preview.19.26623.4, trimmed to iOS and Mac Catalyst.
   .NET MAUI is pinned to 11.0.20, because the template's default version doesn't restore.
 - `Test1.cs`: the template's test and one that fails.
-- `fix.patch`: the workaround.
+- `fix.patch`: the attempt at a workaround.
 - `repro.sh`: the three jobs of [the workflow](.github/workflows/repro.yml).
   - `bug` passes while iOS shows only "Test failed".
   - `control` shows the message on Mac Catalyst.
