@@ -3,7 +3,7 @@
 `dotnet test` on an iOS simulator shows `Test failed` for a failed test, without the assertion message or the stack trace.
 Mac Catalyst shows both for the same test.
 
-Issue: (link follows)
+Issue: https://github.com/dotnet/maui-labs/issues/1133
 
 ## Run it
 
