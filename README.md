@@ -37,9 +37,11 @@ failed Fails
 - `repro.sh`: the three jobs of [the workflow](.github/workflows/repro.yml).
   - `bug` passes while iOS shows only "Test failed".
   - `control` shows the message on Mac Catalyst.
-  - `workaround` applies the patch and shows the message on iOS.
+  - `workaround` applies the patch and expects the message on iOS. Only a manual run of the workflow runs it.
 
-## Workaround
+## An attempt at a workaround
 
 `fix.patch` adds a `ProcessExit` handler to `MauiProgram.cs`.
 It writes the line `TEST_RESULT: resultsPath=<path of the TRX report>` to standard output, so that the iOS test launcher reads the report.
+
+Don't rely on it. It shows the message on a local Mac (macOS 27.2.1), but [did not on a GitHub runner](https://github.com/TheCodeTraveler/maui-testing-ios-failure-message-repro/actions/runs/53105306574/job/164447056640) (macOS 27.0.1), and we don't know why yet.

@@ -20,7 +20,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        job: [ bug, control, workaround ]
+        # The workaround has not worked on a GitHub runner yet, so only a manual run tries it.
+        job: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["bug","control","workaround"]' || '["bug","control"]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         timeout-minutes: 5
@@ -41,6 +42,8 @@ jobs:
           udid=$(xcrun simctl create repro 'iPhone 17')
           xcrun simctl boot "$udid"
           xcrun simctl bootstatus "$udid"
+          # The first call starts Apple's device service, which can take minutes on a new runner.
+          xcrun devicectl list devices || true
           echo "DEVICE=$udid" >> "$GITHUB_ENV"
       - name: Run
         timeout-minutes: 30
